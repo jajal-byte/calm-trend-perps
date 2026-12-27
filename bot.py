@@ -70,7 +70,7 @@ def main():
     print(f"equity={equity:.2f} cash={acct.get('cash')}")
     _, pos = call("GET", "/v1/positions")
     positions = {}
-    for p in pos.get("positions", pos if isinstance(pos, list) else []):
+    for p in pos.get("items", pos.get("positions", [])):
         positions[p["symbol"]] = p
     now = datetime.now(timezone.utc)
     flatten = equity < 96000 or now > datetime(2027, 1, 2, 20, tzinfo=timezone.utc)
