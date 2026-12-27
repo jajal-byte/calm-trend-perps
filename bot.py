@@ -104,6 +104,7 @@ def main():
          if abs(delta) < MIN_TRADE * equity:
             break
          state["n"] += 1
+         json.dump(state, open(STATE, "w"))  # persist counter before POST
          step = max(-MAX_ORDER_USD, min(MAX_ORDER_USD, delta))
          qty = abs(step) / price
          body = {"client_order_id": f"mf1.{COMMIT8}.{state['n']}", "symbol": symbol,
