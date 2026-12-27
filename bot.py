@@ -17,8 +17,8 @@ STATE = os.environ.get("STATE_FILE", "state-perps.json")
 ASSETS = ["BTC", "ETH", "SOL"]
 QTY_DECIMALS = {"BTC": 5, "ETH": 4, "SOL": 2}
 PER_ASSET = 0.18          # max notional per asset, fraction of equity
-MIN_TRADE = 0.005
-MAX_ORDER_USD = 2000.0   # venue volume cap refuses larger opening orders          # ignore rebalances smaller than 2% of equity
+MIN_TRADE = 0.005        # ignore rebalances smaller than 0.5% of equity
+MAX_ORDER_USD = 2000.0   # venue volume cap refuses larger opening orders
 
 def call(method, path, body=None):
     req = urllib.request.Request(API + path, method=method,
@@ -80,7 +80,9 @@ def main():
             closes = candles(coin)
         except Exception as e:
             print(coin, "candle err", e); continue
-        price = closes[-1]
+        price = closes[-1] if closes else 0.0
+        if price <= 0:
+            print(coin, "skip: no usable price"); continue
         target = 0.0 if flatten else signal(closes) * PER_ASSET * equity
         held = positions.get(symbol, {})
         held_qty = float(held.get("qty") or 0)
