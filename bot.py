@@ -16,7 +16,8 @@ COMMIT8 = os.environ["COMMIT8"]
 STATE = os.environ.get("STATE_FILE", "state-perps.json")
 ASSETS = ["BTC", "ETH", "SOL"]
 PER_ASSET = 0.18          # max notional per asset, fraction of equity
-MIN_TRADE = 0.02          # ignore rebalances smaller than 2% of equity
+MIN_TRADE = 0.005
+MAX_ORDER_USD = 2000.0   # venue volume cap refuses larger opening orders          # ignore rebalances smaller than 2% of equity
 
 def call(method, path, body=None):
     req = urllib.request.Request(API + path, method=method,
@@ -83,6 +84,7 @@ def main():
         if abs(delta) < MIN_TRADE * equity:
             continue
         state["n"] += 1
+        delta = max(-MAX_ORDER_USD, min(MAX_ORDER_USD, delta))
         qty = abs(delta) / price
         body = {"client_order_id": f"mf1.{COMMIT8}.{state['n']}", "symbol": symbol,
                 "asset_class": "crypto", "side": "buy" if delta > 0 else "sell",
@@ -91,7 +93,7 @@ def main():
         status, resp = call("POST", "/v1/orders", body)
         order = resp.get("order", {})
         print(" ", body["side"], body["qty"], "->", status, order.get("status"),
-              "filled", order.get("filled_qty"), resp.get("code", ""))
+              "filled", order.get("filled_qty"), resp.get("code", ""), json.dumps(resp.get("details", {}))[:200])
         json.dump(state, open(STATE, "w"))
         time.sleep(1)
 
