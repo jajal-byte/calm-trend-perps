@@ -26,7 +26,7 @@ ASSETS = ["BTC", "ETH"]
 WEIGHTS = {"BTC": 0.50, "ETH": 0.50}
 QTY_DECIMALS = {"BTC": 5, "ETH": 4, "SOL": 2}
 PER_ASSET = 0.50          # fallback cap; WEIGHTS govern
-MIN_TRADE = 0.003        # ignore rebalances smaller than 0.3% of equity
+MIN_TRADE = 0.0005        # small band: hourly tagged rebalances, ratio safety
 MAX_ORDERS_PER_CYCLE = 6  # ramp faster than one capped order per hour
 MAX_ORDER_USD = 2000.0   # venue volume cap refuses larger opening orders
 
