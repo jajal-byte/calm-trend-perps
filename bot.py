@@ -15,6 +15,7 @@ KEY = os.environ["PREDICTED_API_KEY"]
 COMMIT8 = os.environ["COMMIT8"]
 STATE = os.environ.get("STATE_FILE", "state-perps.json")
 ASSETS = ["BTC", "ETH", "SOL"]
+QTY_DECIMALS = {"BTC": 5, "ETH": 4, "SOL": 2}
 PER_ASSET = 0.18          # max notional per asset, fraction of equity
 MIN_TRADE = 0.005
 MAX_ORDER_USD = 2000.0   # venue volume cap refuses larger opening orders          # ignore rebalances smaller than 2% of equity
@@ -93,7 +94,7 @@ def main():
         qty = abs(delta) / price
         body = {"client_order_id": f"mf1.{COMMIT8}.{state['n']}", "symbol": symbol,
                 "asset_class": "crypto", "side": "buy" if delta > 0 else "sell",
-                "qty": f"{qty:.6f}".rstrip("0").rstrip("."), "type": "market",
+                "qty": f"{qty:.{QTY_DECIMALS[coin]}f}", "type": "market",
                 "time_in_force": "gtc"}
         status, resp = call("POST", "/v1/orders", body)
         order = resp.get("order", {})
